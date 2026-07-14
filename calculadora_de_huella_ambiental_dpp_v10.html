@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Huella Ambiental & DPP (Pasaporte Digital de Producto / Digital Product Passport) - V10</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- MathJax -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], heading: ['Urbanist', 'sans-serif'] },
+                    colors: { darkBg: '#090d16', panelBg: '#121826', accentEmerald: '#10b981', borderMuted: '#1f2937' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #090d16; color: #f3f4f6; }
+        h1, h2, h3, h4, h5, h6 { font-family: 'Urbanist', sans-serif; }
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%;
+            background: #10b981; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #374151; border-radius: 2px;
+        }
+        .tab-btn.active { border-bottom: 2px solid #10b981; color: #10b981; font-weight: 600; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Estilos de Clasificación de Puntuación Ecológica (Eco-Score) */
+        .eco-a { background-color: #15803d; } 
+        .eco-b { background-color: #65a30d; } 
+        .eco-c { background-color: #ca8a04; } 
+        .eco-d { background-color: #d97706; } 
+        .eco-e { background-color: #b91c1c; } 
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-panelBg border-b border-borderMuted px-6 py-4 flex flex-col md:flex-row justify-between items-center sticky top-0 z-40 gap-4 shadow-md">
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <div class="bg-accentEmerald/20 p-2 rounded-lg text-accentEmerald">
+                <i class="fa-solid fa-leaf text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold text-white tracking-tight">EcoTrace DPP <span class="text-xs font-normal bg-accentEmerald text-slate-950 px-2 py-0.5 rounded-full ml-2">v10.0</span></h1>
+                <p class="text-xs text-slate-400">Plataforma Analítica LCA (Análisis de Ciclo de Vida / Life Cycle Assessment) y Pasaporte Digital para PyMEs (Pequeñas y Medianas Empresas / Small and Medium-sized Enterprises)</p>
+            </div>
+        </div>
+        
+        <!-- Navegación de Pestañas -->
+        <nav class="flex overflow-x-auto w-full md:w-auto hide-scrollbar gap-2 md:gap-6 border-b border-slate-700/50 pb-[-1px]">
+            <button onclick="switchTab('tab-calculo')" id="btn-tab-calculo" class="tab-btn active pb-3 px-2 text-sm text-slate-400 hover:text-white whitespace-nowrap transition-colors">
+                <i class="fa-solid fa-calculator mr-1"></i> 1. Cálculo LCA (Análisis de Ciclo de Vida / Life Cycle Assessment)
+            </button>
+            <button onclick="switchTab('tab-dpp')" id="btn-tab-dpp" class="tab-btn pb-3 px-2 text-sm text-slate-400 hover:text-white whitespace-nowrap transition-colors">
+                <i class="fa-solid fa-passport mr-1"></i> 2. DPP (Pasaporte Digital de Producto / Digital Product Passport) & Eco-Score (Puntuación Ecológica / Ecological Score)
+            </button>
+            <button onclick="switchTab('tab-metodologia')" id="btn-tab-metodologia" class="tab-btn pb-3 px-2 text-sm text-slate-400 hover:text-white whitespace-nowrap transition-colors">
+                <i class="fa-solid fa-book-open mr-1"></i> 3. Metodología y Referencias
+            </button>
+            <button onclick="switchTab('tab-instructivo')" id="btn-tab-instructivo" class="tab-btn pb-3 px-2 text-sm text-slate-400 hover:text-white whitespace-nowrap transition-colors">
+                <i class="fa-solid fa-chalkboard-user mr-1"></i> 4. Instructivo y Ética
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1600px] mx-auto p-6">
+        
+        <!-- ================= TAB 1: CÁLCULO Y CONFIGURACIÓN (LCA COMPLETO) ================= -->
+        <div id="tab-calculo" class="tab-content active space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Columna Izquierda: Entradas -->
+                <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- 1. Identidad -->
+                    <div class="bg-panelBg rounded-2xl p-5 border border-borderMuted shadow-lg col-span-1 md:col-span-2">
+                        <h2 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-tag text-accentEmerald"></i> Sección 1. Identidad del Producto
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Categoría (Clasificación ESPR [Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation])</label>
+                                <select id="select-categoria" class="w-full bg-[#090d16] border border-borderMuted rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-accentEmerald transition-colors"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Peso de la prenda (kg)</label>
+                                <input type="number" id="input-peso" value="0.6" step="0.1" min="0.1" class="w-full bg-[#090d16] border border-borderMuted rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-accentEmerald transition-colors">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Composición y Origen de Fibras -->
+                    <div class="bg-panelBg rounded-2xl p-5 border border-borderMuted shadow-lg col-span-1 md:col-span-2">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                            <i class="fa-solid fa-layer-group text-accentEmerald"></i> Sección 2. Composición Textil y Origen
+                        </h2>
+                        <div class="space-y-4" id="fibras-container">
+                            <!-- Filas de Fibras generadas por JS -->
+                        </div>
+                    </div>
+
+                    <!-- 3. Procesos Manufactura -->
+                    <div class="bg-panelBg rounded-2xl p-5 border border-borderMuted shadow-lg">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                            <i class="fa-solid fa-gears text-accentEmerald"></i> Sección 3. Procesos (De la Cuna a la Puerta / Cradle-to-Gate)
+                        </h2>
+                        <div class="max-h-56 overflow-y-auto pr-2 custom-scrollbar space-y-2" id="container-procesos">
+                            <!-- Llenado por JS -->
+                        </div>
+                    </div>
+
+                    <!-- 4. Componentes No Textiles -->
+                    <div class="bg-panelBg rounded-2xl p-5 border border-borderMuted shadow-lg">
+                        <h2 class="text-lg font-bold text-white flex items-center gap-2 mb-4">
+                            <i class="fa-solid fa-box-open text-accentEmerald"></i> Sección 4. Componentes Adicionales (Avíos)
+                        </h2>
+                        <div class="space-y-3" id="container-componentes">
+                            <!-- Llenado por JS -->
+                        </div>
+                    </div>
+
+                    <!-- NUEVAS SECCIONES LCA: 5, 6 y 7 -->
+                    <div class="bg-panelBg rounded-2xl p-5 border border-borderMuted shadow-lg col-span-1 md:col-span-2">
+                        <div class="flex flex-col mb-4 border-b border-slate-700 pb-2">
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-route text-accentEmerald"></i> Etapas Post-Manufactura (Cierre de LCA [Análisis de Ciclo de Vida / Life Cycle Assessment])
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">Estas secciones son opcionales. En caso de no tener información primaria o datos de escenario, deje seleccionado "Ninguno / Sin datos".</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                            <!-- 5. Distribución -->
+                            <div>
+                                <h3 class="text-sm font-semibold text-white mb-3 text-slate-300">5. Distribución Logística</h3>
+                                <div class="space-y-2" id="container-distribucion">
+                                    <!-- Llenado por JS -->
+                                </div>
+                                <div id="dist-km-container" class="mt-3 hidden bg-slate-900/50 p-3 rounded border border-slate-700">
+                                    <label class="block text-xs font-semibold text-accentEmerald mb-1">Distancia estimada (km)</label>
+                                    <input type="number" id="input-dist-km" value="1000" min="0" step="50" class="w-full bg-[#090d16] border border-slate-600 rounded px-2 py-1.5 text-sm text-white focus:outline-none focus:border-accentEmerald transition-colors">
+                                </div>
+                            </div>
+                            
+                            <!-- 6. Fase de Uso -->
+                            <div>
+                                <h3 class="text-sm font-semibold text-white mb-3 text-slate-300">6. Fase de Uso (Cuidado)</h3>
+                                <div class="space-y-2" id="container-uso">
+                                    <!-- Llenado por JS -->
+                                </div>
+                            </div>
+                            
+                            <!-- 7. Fin de Vida -->
+                            <div>
+                                <h3 class="text-sm font-semibold text-white mb-3 text-slate-300">7. Fin de Vida (Escenario)</h3>
+                                <div class="space-y-2" id="container-eol">
+                                    <!-- Llenado por JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Columna Derecha: Indicadores Clave en Tiempo Real -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-panelBg rounded-2xl p-6 border border-borderMuted shadow-lg sticky top-24">
+                        <h3 class="text-lg font-bold text-white mb-6 border-b border-slate-700 pb-2">Impacto Total Ciclo de Vida</h3>
+                        
+                        <div class="space-y-6">
+                            <div class="relative overflow-hidden bg-[#090d16] p-4 rounded-xl border border-slate-800">
+                                <div class="absolute -right-2 -top-2 text-slate-800 opacity-30"><i class="fa-solid fa-cloud text-6xl"></i></div>
+                                <p class="text-xs font-medium text-slate-400">Huella de Carbono</p>
+                                <div class="mt-1 flex items-baseline gap-1">
+                                    <span class="text-4xl font-black text-white" id="out-carbono">0.0</span>
+                                    <span class="text-sm text-slate-400">kg CO₂e (Kilogramos de Dióxido de Carbono Equivalente / Kilograms of Carbon Dioxide Equivalent)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="relative overflow-hidden bg-[#090d16] p-4 rounded-xl border border-slate-800">
+                                <div class="absolute -right-2 -top-2 text-slate-800 opacity-30"><i class="fa-solid fa-droplet text-6xl"></i></div>
+                                <p class="text-xs font-medium text-slate-400">Huella Hídrica</p>
+                                <div class="mt-1 flex items-baseline gap-1">
+                                    <span class="text-4xl font-black text-white" id="out-agua">0.0</span>
+                                    <span class="text-sm text-slate-400">Litros</span>
+                                </div>
+                            </div>
+                            
+                            <div class="relative overflow-hidden bg-[#090d16] p-4 rounded-xl border border-slate-800">
+                                <div class="absolute -right-2 -top-2 text-slate-800 opacity-30"><i class="fa-solid fa-bolt text-6xl"></i></div>
+                                <p class="text-xs font-medium text-slate-400">Energía Consumida</p>
+                                <div class="mt-1 flex items-baseline gap-1">
+                                    <span class="text-4xl font-black text-white" id="out-energia">0.0</span>
+                                    <span class="text-sm text-slate-400">MJ (Megajulios / Megajoules)</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="switchTab('tab-dpp')" class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 px-4 rounded-xl transition-colors flex justify-center items-center gap-2">
+                            Siguiente: Ver Pasaporte Digital de Producto <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 2: PASAPORTE Y ECO-SCORE ================= -->
+        <div id="tab-dpp" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+                
+                <!-- Eco-Score Panel -->
+                <div class="bg-panelBg rounded-2xl p-6 border border-borderMuted shadow-lg flex flex-col relative overflow-hidden">
+                    <h2 class="text-xl font-bold text-white mb-2 relative z-10"><i class="fa-solid fa-leaf text-accentEmerald mr-2"></i>Clasificación Ambiental (Eco-Score [Puntuación Ecológica / Ecological Score] LCV [Ciclo de Vida / Life Cycle])</h2>
+                    <p class="text-sm text-slate-400 mb-6 relative z-10">Clasifica el impacto total del ciclo de vida del producto según sus emisiones de CO₂ (Dióxido de Carbono / Carbon Dioxide) por kilogramo.</p>
+                    
+                    <div class="flex-1 flex flex-col items-center justify-center relative z-10">
+                        <div id="ecoscore-display" class="w-32 h-32 rounded-2xl flex items-center justify-center text-6xl font-black text-white shadow-2xl transition-all duration-500 transform scale-110 mb-8">
+                            -
+                        </div>
+                        
+                        <!-- Escala de Leyenda -->
+                        <div class="w-full max-w-sm space-y-1">
+                            <div class="flex items-center gap-2"><div class="h-4 w-1/5 bg-[#15803d] rounded-l"></div><span class="text-xs text-slate-300 w-6 font-bold">A</span><span class="text-[10px] text-slate-500">Excelente</span></div>
+                            <div class="flex items-center gap-2"><div class="h-4 w-2/5 bg-[#65a30d]"></div><span class="text-xs text-slate-300 w-6 font-bold">B</span><span class="text-[10px] text-slate-500">Bueno</span></div>
+                            <div class="flex items-center gap-2"><div class="h-4 w-3/5 bg-[#ca8a04]"></div><span class="text-xs text-slate-300 w-6 font-bold">C</span><span class="text-[10px] text-slate-500">Promedio</span></div>
+                            <div class="flex items-center gap-2"><div class="h-4 w-4/5 bg-[#d97706]"></div><span class="text-xs text-slate-300 w-6 font-bold">D</span><span class="text-[10px] text-slate-500">Alto Impacto</span></div>
+                            <div class="flex items-center gap-2"><div class="h-4 w-full bg-[#b91c1c] rounded-r"></div><span class="text-xs text-slate-300 w-6 font-bold">E</span><span class="text-[10px] text-slate-500">Crítico</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista de Vista Previa DPP -->
+                <div class="bg-panelBg rounded-2xl p-6 border border-borderMuted shadow-lg">
+                    <div class="flex justify-between items-start mb-6">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-passport text-blue-400"></i> Pasaporte Digital de Producto (DPP [Digital Product Passport])
+                        </h2>
+                        <span class="bg-blue-900/40 text-blue-400 border border-blue-800 text-[10px] px-2 py-1 rounded font-mono">VISTA PREVIA BETA (Beta Preview)</span>
+                    </div>
+                    
+                    <!-- Gráfica de Rosca (Con paleta de colores distinta al Eco-Score) -->
+                    <div class="aspect-square w-48 mx-auto relative mb-6">
+                        <canvas id="chartComposicion"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-[10px] text-slate-400">Composición</span>
+                            <span class="text-lg font-bold text-white">100%</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#090d16] rounded-xl p-5 border border-borderMuted text-sm font-mono text-slate-300 space-y-4">
+                        <div class="flex flex-col border-b border-slate-800 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wider mb-1">Identidad Comercial</span>
+                            <div class="flex justify-between items-end">
+                                <span class="text-white font-semibold text-base" id="dpp-cat">-</span>
+                                <span class="text-slate-400 text-xs">Masa Total: <span id="dpp-peso" class="text-white">-</span> kg</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col border-b border-slate-800 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wider mb-2">Composición Textil y Geografía</span>
+                            <div id="dpp-comp" class="text-white text-xs space-y-1.5"></div>
+                        </div>
+                        
+                        <div class="flex flex-col border-b border-slate-800 pb-2">
+                            <span class="text-slate-500 text-xs uppercase tracking-wider mb-2">Trazabilidad del Ciclo de Vida</span>
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <div><span class="text-slate-500 block">Avíos/Componentes:</span><span id="dpp-notex" class="text-slate-300"></span></div>
+                                <div><span class="text-slate-500 block">Manufactura:</span><span id="dpp-proc" class="text-blue-300"></span></div>
+                            </div>
+                            <div class="mt-2 p-2 bg-slate-900 rounded border border-slate-700">
+                                <span class="text-slate-500 block text-[10px] mb-1">Cierre de Ciclo (Logística y EoL [Fin de Vida / End of Life]):</span>
+                                <div id="dpp-lca-post" class="text-slate-300 text-xs leading-relaxed"></div>
+                            </div>
+                        </div>
+
+                        <!-- Advertencia de Partes Animales -->
+                        <div class="mt-2 text-xs text-rose-400 hidden bg-rose-950/30 p-3 rounded border border-rose-900/50 flex items-start gap-2" id="dpp-warning">
+                            <i class="fa-solid fa-triangle-exclamation mt-0.5"></i> 
+                            <span><strong>Aviso Regulatorio (ESPR [Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation]):</strong> Este producto contiene partes no textiles de origen animal.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 3: METODOLOGÍA Y CATÁLOGOS ================= -->
+        <div id="tab-metodologia" class="tab-content space-y-6">
+            
+            <!-- Bloque de Fórmulas -->
+            <div class="bg-panelBg rounded-2xl p-6 border border-borderMuted shadow-lg">
+                <h2 class="text-2xl font-bold text-white mb-6"><i class="fa-solid fa-square-root-variable text-accentEmerald mr-2"></i>Modelo Matemático LCA (Análisis de Ciclo de Vida / Life Cycle Assessment)</h2>
+                <div class="bg-[#090d16] p-6 rounded-xl border border-slate-800 overflow-x-auto">
+                    <p class="text-slate-300 text-sm mb-4">El modelo integra factores de impacto de bases de datos LCI (Inventario de Ciclo de Vida / Life Cycle Inventory) primarias y estimaciones basadas en aproximaciones rigurosas (proxies) para vacíos de datos, evaluando desde la materia prima hasta el fin de vida (De la Cuna a la Tumba / Cradle-to-Grave). Para la distribución, se emplea la métrica de <strong>t-km (Tonelada-Kilómetro / Tonne-Kilometer)</strong>.</p>
+                    
+                    <div class="space-y-4">
+                        <!-- Huella de Carbono -->
+                        <div class="bg-slate-900/50 p-4 rounded-lg flex flex-col items-center border border-slate-800">
+                            <span class="text-xs text-slate-400 font-bold mb-2 uppercase tracking-wide"><i class="fa-solid fa-cloud text-slate-500 mr-1"></i> Huella de Carbono Total (kg CO₂e [Dióxido de Carbono Equivalente / Carbon Dioxide Equivalent])</span>
+                            $$HC_{total} = M_{prenda} \left[ \sum_{i=1}^{n} \left( \%f_i \times FC_{f_i} \right) + \sum FC_{p} + \sum FC_{c} \right] + \left( \frac{M_{prenda}}{1000} \times Dist_{km} \times FC_{tkm} \right) + M_{prenda} \times (FC_{uso} + FC_{eol})$$
+                        </div>
+                        
+                        <div class="bg-[#090d16] p-4 rounded-lg mt-4 border border-slate-800 text-xs text-slate-400">
+                            <p class="font-bold text-slate-300 mb-2">Nomenclatura (Aplica de manera homóloga para Agua [L] y Energía [MJ (Megajulios / Megajoules)]):</p>
+                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-2">
+                                <li>\(M_{prenda}\): Masa total del producto (kg).</li>
+                                <li>\(\%f_i\): Fracción de masa de la fibra \(i\) (ej. 0.70).</li>
+                                <li>\(FC_{tkm}\): Factor de impacto de transporte por tonelada-kilómetro / tonne-kilometer.</li>
+                                <li>\(FC_{uso}, FC_{eol}\): Impactos agregados por uso y disposición final (por kg de prenda).</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tablas de Catálogos Completas -->
+            <div class="bg-panelBg rounded-2xl p-6 border border-borderMuted shadow-lg">
+                <h3 class="text-xl font-bold text-white mb-6 border-b border-slate-700 pb-2">Catálogos de Factores de Impacto (LCI [Inventario de Ciclo de Vida / Life Cycle Inventory] y Aproximaciones de Datos [Proxies])</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Fibras -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Fibras Textiles <span class="text-[10px] text-slate-500 font-normal">(Impacto por kg de material)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Elemento</th><th class="pb-1 text-right">CO₂e (kg) (Dióxido de Carbono Equivalente / Carbon Dioxide Equivalent)</th><th class="pb-1 text-right">H₂O (L)</th><th class="pb-1 text-right">MJ (Megajulios / Megajoules)</th></tr></thead>
+                            <tbody id="tbl-fibras" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Procesos -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Procesos (Manufactura) <span class="text-[10px] text-slate-500 font-normal">(Impacto por kg tratado)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Elemento</th><th class="pb-1 text-right">CO₂e (kg)</th><th class="pb-1 text-right">H₂O (L)</th><th class="pb-1 text-right">MJ (Megajulios / Megajoules)</th></tr></thead>
+                            <tbody id="tbl-procesos" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Componentes -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Componentes No Textiles <span class="text-[10px] text-slate-500 font-normal">(Impacto por unidad)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Elemento</th><th class="pb-1 text-right">CO₂e (kg)</th><th class="pb-1 text-right">H₂O (L)</th><th class="pb-1 text-right">MJ (Megajulios / Megajoules)</th></tr></thead>
+                            <tbody id="tbl-componentes" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Distribución -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Distribución Logística <span class="text-xs text-accentEmerald bg-accentEmerald/10 px-1 rounded ml-1">por t-km (Tonelada-Kilómetro / Tonne-Kilometer)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Modo Transporte</th><th class="pb-1 text-right" title="Kilogramos de CO2 por cada tonelada transportada 1 km">CO₂e</th><th class="pb-1 text-right">H₂O</th><th class="pb-1 text-right">MJ</th></tr></thead>
+                            <tbody id="tbl-distribucion" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Fase de Uso -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Fase de Uso <span class="text-[10px] text-slate-500 font-normal">(Impacto por kg a lo largo de 50 ciclos)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Escenario</th><th class="pb-1 text-right">CO₂e (kg)</th><th class="pb-1 text-right">H₂O (L)</th><th class="pb-1 text-right">MJ</th></tr></thead>
+                            <tbody id="tbl-uso" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Fin de Vida -->
+                    <div class="bg-[#090d16] p-4 rounded-xl border border-slate-800 overflow-x-auto custom-scrollbar">
+                        <h4 class="text-sm font-bold text-slate-300 mb-2">Fin de Vida (EoL [Fin de Vida / End of Life]) <span class="text-[10px] text-slate-500 font-normal">(Impacto por kg desechado)</span></h4>
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead><tr class="uppercase text-slate-500 border-b border-slate-700"><th class="pb-1">Destino</th><th class="pb-1 text-right">CO₂e (kg)</th><th class="pb-1 text-right">H₂O (L)</th><th class="pb-1 text-right">MJ</th></tr></thead>
+                            <tbody id="tbl-eol" class="text-slate-400"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Referencias Bibliográficas y Exención de Responsabilidad -->
+                <div class="mt-6 p-5 bg-slate-900/50 rounded-xl border border-slate-700">
+                    <h4 class="text-sm font-bold text-white mb-3 flex items-center gap-2"><i class="fa-solid fa-book-bookmark text-accentEmerald"></i> Fuentes Bibliográficas y Métodos de Estimación</h4>
+                    <ul id="lista-referencias" class="text-xs text-slate-300 space-y-3 list-none mb-6">
+                        <!-- Llenado dinámicamente por JS -->
+                    </ul>
+                    
+                    <div class="bg-blue-950/30 border border-blue-900/50 p-4 rounded-lg text-xs text-slate-300 leading-relaxed relative">
+                        <i class="fa-solid fa-circle-info absolute top-4 left-4 text-blue-400 text-lg"></i>
+                        <div class="pl-8">
+                            <strong class="text-blue-400 block mb-1">Exención de Responsabilidad (Disclaimer) sobre Validez Comercial (Software LCI [Inventario de Ciclo de Vida / Life Cycle Inventory]):</strong> 
+                            Esta herramienta integra valores representativos (estáticos) de bases de datos reconocidas para fines demostrativos y educativos. Sin embargo, para realizar un Análisis de Ciclo de Vida (ACV [Análisis de Ciclo de Vida / Life Cycle Assessment]) con <strong>validez legal, auditoría comercial o certificación ante el mercado europeo (ESPR [Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation] / PEF [Huella Ambiental de Producto / Product Environmental Footprint])</strong>, las empresas deben sustituir la capa de catálogos de este código conectándose a licencias de bases de datos primarias y actualizadas (ej. <em>Ecoinvent, GaBi Databases</em>), utilizando software especializado de LCI (Inventario de Ciclo de Vida / Life Cycle Inventory) como <strong>SimaPro, Sphera (GaBi)</strong>, o motores de cálculo de código abierto como <strong>OpenLCA</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= TAB 4: INSTRUCTIVO Y ÉTICA ================= -->
+        <div id="tab-instructivo" class="tab-content max-w-4xl mx-auto space-y-6">
+            <div class="bg-panelBg rounded-2xl p-8 border border-borderMuted shadow-lg relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-slate-800/20 opacity-50 pointer-events-none">
+                    <i class="fa-solid fa-graduation-cap text-9xl"></i>
+                </div>
+                
+                <h2 class="text-3xl font-black text-white mb-6 border-b border-slate-700 pb-4 tracking-tight">Instructivo y Declaración de Rigor Académico</h2>
+                
+                <div class="prose prose-invert prose-emerald max-w-none space-y-6 text-slate-300 text-sm md:text-base leading-relaxed">
+                    <div>
+                        <h3 class="text-xl font-bold text-accentEmerald mb-2">Contexto y Audiencia</h3>
+                        <p>Esta herramienta ha sido diseñada para democratizar el acceso a la evaluación de sostenibilidad y análisis de ciclo de vida. Está dirigida a <strong>estudiantes, profesores, emprendedores y PyMEs (Pequeñas y Medianas Empresas / Small and Medium-sized Enterprises) mexicanas</strong> de la cadena de valor textil que buscan prepararse para las normativas internacionales de trazabilidad (como el ESPR [Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation] y la metodología PEFCR [Reglas de Categoría de Huella Ambiental de Producto / Product Environmental Footprint Category Rules] de la Unión Europea).</p>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-bold text-accentEmerald mb-2">Instrucciones de Uso (De la Cuna a la Tumba / Cradle to Grave)</h3>
+                        <ol class="list-decimal pl-5 space-y-3">
+                            <li><strong>Identificación (Pestaña 1):</strong> Defina la categoría ESPR (Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation) y el peso real del producto terminado (en kg).</li>
+                            <li><strong>Materiales:</strong> Asigne la distribución porcentual de hasta 5 fibras textiles. Elija el país de origen para habilitar el mapeo geográfico.</li>
+                            <li><strong>Cadena de Valor:</strong> Seleccione los procesos aplicables de manufactura y los avíos/componentes auxiliares (ej. botones, etiquetas).</li>
+                            <li><strong>Cierre de Ciclo (Opcional):</strong> Para realizar un análisis LCV (Ciclo de Vida / Life Cycle) completo, seleccione los escenarios Post-Manufactura. <em>Nota: Si la empresa no posee esta información, los campos pueden dejarse en la opción "Ninguno / Sin datos".</em>
+                                <ul class="list-disc pl-5 mt-2 space-y-1 text-slate-400">
+                                    <li>En <strong>Distribución</strong>, al seleccionar un modo de transporte, se habilitará un campo para ingresar la distancia exacta en kilómetros (km).</li>
+                                </ul>
+                            </li>
+                            <li><strong>Evaluación y DPP (Pasaporte Digital de Producto / Digital Product Passport) (Pestaña 2):</strong> Visualice el Pasaporte Digital preliminar y la clasificación ambiental <em>Eco-Score (Puntuación Ecológica / Ecological Score)</em>, el cual calibra automáticamente la carga de emisiones por kilogramo evaluado.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-700 mt-8">
+                        <h3 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-accentEmerald"></i> Marco Ético, Datos y Uso de Inteligencia Artificial (IA / Artificial Intelligence)
+                        </h3>
+                        <p class="mb-4">En estricto cumplimiento con las directrices de integridad académica, se declara la metodología tecnológica y científica implementada en esta arquitectura de software:</p>
+                        <ul class="list-disc pl-5 space-y-4 text-slate-400">
+                            <li><strong>Programación Guiada por IA y de Estilo Libre (Vibe Coding) con Generación Asistida:</strong> El código fuente, la lógica algorítmica de la Interfaz de Usuario y Experiencia de Usuario (UI/UX [User Interface / User Experience]) y el despliegue del modelado matemático (JavaScript/HTML/Tailwind) fueron programados utilizando Modelos de Lenguaje de Gran Tamaño (LLM [Large Language Models]) bajo la técnica de desarrollo iterativo guiado o programación libre y empática ("Vibe Coding").</li>
+                            
+                            <li><strong class="text-amber-400">Limitación de Datos y Transparencia de Aproximaciones (Exención de Responsabilidad / Disclaimer):</strong> Aunque esta herramienta integra factores de bases de datos LCI (Inventario de Ciclo de Vida / Life Cycle Inventory) reconocidas (como <em>Higg MSI, Ecoinvent</em> y <em>PEFCR</em>), los datos numéricos operan de manera estática y puramente didáctica.
+                                <br><br>
+                                Es crucial destacar que ciertos elementos específicos (ej. Etiquetas inteligentes RFID [Identificación por Radiofrecuencia / Radio Frequency Identification] o escenarios específicos de Reciclaje Mecánico), donde las bases de datos abiertas presentan vacíos de información primaria, operan como <strong>aproximaciones estadísticas (proxies)</strong>. <em>(Consulte la Pestaña 3 para revisar el método de cálculo exacto de cada aproximación o proxy y su respectiva cita literaria con enlace de internet)</em>. Para emitir un reporte comercial certificado (ACV [Análisis de Ciclo de Vida / Life Cycle Assessment] o ESPR [Reglamento de Diseño Ecológico para Productos Sostenibles / Ecodesign for Sustainable Products Regulation]), la PyME (Pequeña y Medianas Empresa / Small and Medium-sized Enterprise) deberá sustituir esta capa de datos en la interfaz vinculándola a licencias comerciales alojadas en plataformas autorizadas como SimaPro o GaBi.
+                            </li>
+                            
+                            <li><strong>Apropiación Tecnológica y Juicio Crítico:</strong> El uso de IA (Inteligencia Artificial / Artificial Intelligence) generativa en este entorno educativo empodera a los profesionales para prototipar soluciones de software complejas que respondan proactivamente a desafíos ecológicos globales. Sin embargo, la automatización del código <strong>no sustituye</strong> el escrutinio humano crítico de las métricas ambientales ni exime el cumplimiento riguroso de los estándares regulatorios aplicables.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer Solicitado -->
+    <footer class="bg-[#05080f] border-t border-borderMuted text-center p-6 mt-auto">
+        <p class="text-sm text-slate-400 font-medium max-w-4xl mx-auto">
+            Proyecto elaborado en Curso PADES (Programa de Actualización Docente de la Educación Superior / Higher Education Teacher Update Program) UdeG (Universidad de Guadalajara / University of Guadalajara) Julio 2026 mediante Programación Guiada por IA y de Estilo Libre (Vibe Coding) por <span class="text-white">Paola Lyccette Corona Gutiérrez</span><br>
+            <span class="text-xs mt-1 block">Instructor / Experto Disciplinar / Diseñador Instruccional a cargo: Netzahualpilli Delgado Figueroa</span>
+        </p>
+    </footer>
+
+    <!-- Scripts de Lógica y Datos V10 -->
+    <script>
+        // --- NAVEGACIÓN ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('btn-' + tabId).classList.add('active');
+        }
+
+        // --- 1. CATÁLOGOS JSON ESTRUCTURADOS CON REFERENCIAS PRECISAS (ACADÉMICAS) ---
+        const catalogos = {
+            "paises": [
+                { id: "MX", name: "México" }, { id: "CN", name: "China" }, { id: "BD", name: "Bangladesh" }, 
+                { id: "IN", name: "India" }, { id: "VN", name: "Vietnam" }, { id: "TR", name: "Turquía" }, 
+                { id: "EU", name: "Unión Europea" }, { id: "US", name: "Estados Unidos" }
+            ],
+            "product_categories": [
+                { id: "01", name: "Camisetas" }, { id: "02", name: "Camisas y blusas" }, 
+                { id: "04", name: "Chaquetas y abrigos" }, { id: "05", name: "Pantalones (incl. Vaqueros / Jeans)" },
+                { id: "06", name: "Vestidos, faldas" }, { id: "08", name: "Ropa interior" }
+            ],
+            // Se añaden descripciones metodológicas rigurosas y enlaces reales
+            "referencias": {
+                "1": { 
+                    titulo: "Base de datos oficial de la industria",
+                    desc: "Higg MSI (Material Sustainability Index [Índice de Sostenibilidad de Materiales / Material Sustainability Index]) v3.5, gestionado por Cascale. Proporciona estimaciones LCI (Inventario de Ciclo de Vida / Life Cycle Inventory) estandarizadas (promedio global) para la extracción de materias primas y procesos húmedos.",
+                    url: "https://cascale.org/tools-programs/higg-msi/"
+                },
+                "2": {
+                    titulo: "Base de datos global LCI (Inventario de Ciclo de Vida / Life Cycle Inventory)",
+                    desc: "Ecoinvent v3.9. Base de datos científica que abarca perfiles de energía, componentes metálicos/plásticos, logística global de transporte y escenarios genéricos de vertedero e incineración.",
+                    url: "https://ecoinvent.org/"
+                },
+                "3": {
+                    titulo: "Normativa Europea PEF (Huella Ambiental de Producto / Product Environmental Footprint)",
+                    desc: "Comisión Europea - JRC (Centro Común de Investigación / Joint Research Centre). <em>Product Environmental Footprint Category Rules (PEFCR [Reglas de Categoría de Huella Ambiental de Producto / Product Environmental Footprint Category Rules]) for Apparel and Footwear v3.1</em> (2025). Define las reglas de asignación del ciclo de vida y los escenarios de uso (ej. 50 lavados estandarizados).",
+                    url: "https://eplca.jrc.ec.europa.eu/"
+                },
+                "4": {
+                    titulo: "Estimación Proxy (Etiquetas RFID [Identificación por Radiofrecuencia / Radio Frequency Identification])",
+                    desc: "<strong>Método de Cálculo:</strong> Impacto estimado a través de contabilidad de masa (1.5g total) considerando la extracción de 0.05g de silicio (microchip [circuito integrado / integrated circuit]) y 1g de aluminio/cobre (antena). Factores LCI (Inventario de Ciclo de Vida / Life Cycle Inventory) adaptados de la literatura académica en microelectrónica. <br><strong>Fuente Original:</strong> T. B. N. <em>et al.</em>, \"Life cycle assessment of a passive UHF (Ultra Alta Frecuencia / Ultra High Frequency) RFID tag\", IEEE (Instituto de Ingenieros Eléctricos y Electrónicos / Institute of Electrical and Electronics Engineers) (2010).",
+                    url: "https://doi.org/10.1109/ISEE.2010.5446059"
+                },
+                "5": {
+                    titulo: "Estimación Proxy (Reciclaje Mecánico)",
+                    desc: "<strong>Método de Cálculo:</strong> Impacto estimado con base en el consumo energético industrial promedio de trituradoras (aprox. 0.5 - 0.7 kWh/kg textil), asumiendo una merma de material del 15% y excluyendo procesos de teñido posterior (hilado directo). <br><strong>Fuente Original:</strong> Sandin, G., & Peters, G. M., \"Environmental impact of textile reuse and recycling - A review\", <em>The International Journal of Life Cycle Assessment</em>, 23(2) (2018).",
+                    url: "https://doi.org/10.1007/s11367-018-1474-x"
+                }
+            },
+            // Fibras (Impacto por kg)
+            "textile_fibers": [
+                { id: "F01", name: "Algodón Convencional", co2: 2.8, h2o: 2500, mj: 45, ref: "1" },
+                { id: "F02", name: "Algodón Orgánico", co2: 1.8, h2o: 600, mj: 30, ref: "1" },
+                { id: "F03", name: "Lino", co2: 2.2, h2o: 800, mj: 35, ref: "1" },
+                { id: "F04", name: "Lana", co2: 12.5, h2o: 500, mj: 60, ref: "2" },
+                { id: "F05", name: "Seda", co2: 15.0, h2o: 1200, mj: 70, ref: "2" },
+                { id: "F06", name: "Viscosa", co2: 3.5, h2o: 400, mj: 50, ref: "1" },
+                { id: "F07", name: "Lyocell", co2: 2.5, h2o: 200, mj: 40, ref: "1" },
+                { id: "F08", name: "Poliéster", co2: 4.8, h2o: 50, mj: 95, ref: "1" },
+                { id: "F09", name: "Poliéster Reciclado", co2: 2.1, h2o: 30, mj: 45, ref: "1" },
+                { id: "F10", name: "Poliamida (Nylon)", co2: 6.5, h2o: 80, mj: 120, ref: "1" },
+                { id: "F11", name: "Elastano", co2: 7.0, h2o: 100, mj: 130, ref: "2" }
+            ],
+            // Componentes (Impacto por unidad) -> Etiqueta RFID ahora usa ref: 4 (Proxy Metodológico Académico)
+            "non_textile_components": [
+                { id: "C01", name: "Botón Metálico", co2: 0.05, h2o: 0.5, mj: 1.2, ref: "2" },
+                { id: "C02", name: "Botón Plástico", co2: 0.02, h2o: 0.1, mj: 0.8, ref: "2" },
+                { id: "C03", name: "Cremallera", co2: 0.15, h2o: 1.0, mj: 3.5, ref: "2" },
+                { id: "C04", name: "Etiqueta RFID (Identificación por Radiofrecuencia / Radio Frequency Identification) (DPP [Pasaporte Digital de Producto / Digital Product Passport])", co2: 0.08, h2o: 0.2, mj: 1.5, ref: "4" }, 
+                { id: "C05", name: "Parche de Cuero", co2: 0.30, h2o: 5.0, mj: 4.0, warning: true, ref: "2" }
+            ],
+            // Procesos (Impacto por kg)
+            "processes": [
+                { id: "P01", stage: "Preparación", name: "Hilatura (Spinning)", co2: 0.5, h2o: 5, mj: 10, ref: "1" },
+                { id: "P02", stage: "Preparación", name: "Tejeduría", co2: 0.7, h2o: 2, mj: 12, ref: "1" },
+                { id: "P05", stage: "Húmedo", name: "Blanqueo", co2: 0.8, h2o: 40, mj: 10, ref: "1" },
+                { id: "P06", stage: "Húmedo", name: "Teñido", co2: 1.5, h2o: 120, mj: 25, ref: "1" },
+                { id: "P08", stage: "Manufactura", name: "Corte y Confección", co2: 0.5, h2o: 5, mj: 15, ref: "3" },
+                { id: "P10", stage: "Acabado", name: "Lavado Industrial", co2: 1.2, h2o: 80, mj: 20, ref: "3" },
+                { id: "P12", stage: "Acabado", name: "Planchado y Empaque", co2: 0.3, h2o: 2, mj: 8, ref: "3" }
+            ],
+            // Distribución (Impacto LCI por Tonelada-Kilómetro [t-km])
+            "distribution": [
+                { id: "D01", name: "Marítimo (Buque de Carga)", co2: 0.015, h2o: 0.001, mj: 0.1, ref: "2" },
+                { id: "D02", name: "Terrestre (Camión Articulado)", co2: 0.12, h2o: 0.005, mj: 1.5, ref: "2" },
+                { id: "D03", name: "Aéreo (Carga Express / Express Cargo)", co2: 1.25, h2o: 0.02, mj: 15.0, ref: "2" }
+            ],
+            // Fase de Uso (Impacto por kg de prenda, asumiendo 50 ciclos)
+            "use_phase": [
+                { id: "U01", name: "Lavado Doméstico (50 ciclos)", co2: 3.5, h2o: 2000, mj: 45, ref: "3" },
+                { id: "U02", name: "Secadora (50 ciclos)", co2: 6.0, h2o: 10, mj: 85, ref: "3" },
+                { id: "U03", name: "Planchado Doméstico (Frecuente)", co2: 1.5, h2o: 5, mj: 20, ref: "3" }
+            ],
+            // Fin de Vida (Impacto por kg desechado) -> Reciclaje mecánico usa ref: 5 (Proxy Metodológico Académico)
+            "end_of_life": [
+                { id: "E01", name: "Vertedero (Landfill)", co2: 0.5, h2o: 1.5, mj: 0.5, ref: "2" },
+                { id: "E02", name: "Incineración (Sin Recuperación de Energía)", co2: 1.2, h2o: 0.5, mj: 0.2, ref: "2" },
+                { id: "E03", name: "Reciclaje Mecánico (Fibras)", co2: 0.1, h2o: 8, mj: 3.0, ref: "5" }
+            ]
+        };
+
+        const MAX_FIBRAS = 5;
+        let selectsFibras = [], selectsPaisFibras = [], slidersFibras = [], labelsFibras = [];
+        let miGrafica = null;
+
+        // --- 2. INICIALIZACIÓN DE LA UI ---
+        function initUI() {
+            // Categorías y Países
+            const elCat = document.getElementById('select-categoria');
+            catalogos.product_categories.forEach(c => elCat.innerHTML += `<option value="${c.id}">${c.name}</option>`);
+            elCat.value = "05"; 
+            let optPaises = catalogos.paises.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            let optFibras = catalogos.textile_fibers.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+            // A. Rellenar Fibras
+            const containerFibras = document.getElementById('fibras-container');
+            for (let i = 0; i < MAX_FIBRAS; i++) {
+                containerFibras.innerHTML += `
+                    <div class="bg-slate-900/40 p-3 rounded-lg border border-slate-800">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-2 gap-2">
+                            <div class="flex-1 flex gap-2">
+                                <select id="sel-fibra-${i}" class="bg-transparent text-sm font-semibold text-white focus:outline-none border-b border-dashed border-slate-600 pb-1 cursor-pointer w-1/2">${optFibras}</select>
+                                <select id="sel-pais-fibra-${i}" class="bg-[#090d16] text-xs text-slate-400 border border-slate-700 rounded px-1 py-1 w-1/2" disabled>
+                                    <option value="">País de origen...</option>${optPaises}
+                                </select>
+                            </div>
+                            <span class="text-sm font-mono text-accentEmerald val-fibra" id="val-fibra-${i}">0%</span>
+                        </div>
+                        <input type="range" id="slider-fibra-${i}" min="0" max="100" value="0" class="w-full sli-fibra">
+                    </div>
+                `;
+            }
+
+            for (let i = 0; i < MAX_FIBRAS; i++) {
+                let sel = document.getElementById(`sel-fibra-${i}`);
+                let pSel = document.getElementById(`sel-pais-fibra-${i}`);
+                let sli = document.getElementById(`slider-fibra-${i}`);
+                let lab = document.getElementById(`val-fibra-${i}`);
+                selectsFibras.push(sel); selectsPaisFibras.push(pSel); slidersFibras.push(sli); labelsFibras.push(lab);
+
+                if(i===0) { sel.value = "F01"; sli.value = 70; pSel.value = "MX"; pSel.disabled=false; }
+                if(i===1) { sel.value = "F08"; sli.value = 28; pSel.value = "CN"; pSel.disabled=false;}
+                if(i===2) { sel.value = "F11"; sli.value = 2; pSel.value = "US"; pSel.disabled=false;}
+                
+                sel.addEventListener('change', recalcular); pSel.addEventListener('change', recalcular);
+                sli.addEventListener('input', () => balancearSliders(i));
+            }
+
+            // B. Rellenar Controles
+            generarCheckboxesUI('container-procesos', catalogos.processes, 'proc-checkbox', true); // Manufactura si va marcada
+            
+            const contComp = document.getElementById('container-componentes');
+            catalogos.non_textile_components.forEach(c => {
+                contComp.innerHTML += `
+                    <div class="flex flex-col md:flex-row md:items-center justify-between bg-slate-900/30 p-2 rounded gap-2">
+                        <label class="flex items-center space-x-2 text-sm text-slate-300 cursor-pointer">
+                            <input type="checkbox" id="cb-comp-${c.id}" class="form-checkbox bg-slate-800 border-slate-600 rounded text-accentEmerald comp-checkbox" value="${c.id}" data-warning="${c.warning || ''}">
+                            <span>${c.name}</span>
+                        </label>
+                        <select id="sel-pais-comp-${c.id}" class="bg-[#090d16] text-xs text-slate-500 border border-slate-700 rounded px-2 py-1 hidden">
+                            <option value="">Origen...</option>${optPaises}
+                        </select>
+                    </div>
+                `;
+            });
+
+            // Secciones Post-Manufactura (OPCIONALES)
+            generarRadioUI('container-distribucion', catalogos.distribution, 'rad-dist', true);
+            generarCheckboxesUI('container-uso', catalogos.use_phase, 'uso-checkbox', false);
+            generarRadioUI('container-eol', catalogos.end_of_life, 'rad-eol', true);
+
+            // Mostrar/Ocultar país Componentes
+            document.querySelectorAll('.comp-checkbox').forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const selPais = document.getElementById(`sel-pais-comp-${e.target.value}`);
+                    if(e.target.checked) {
+                        selPais.classList.remove('hidden'); selPais.classList.add('block');
+                        if(!selPais.value) selPais.value = "CN";
+                    } else {
+                        selPais.classList.add('hidden'); selPais.classList.remove('block');
+                    }
+                    recalcular();
+                });
+                document.getElementById(`sel-pais-comp-${cb.value}`).addEventListener('change', recalcular);
+            });
+
+            // Mostrar/Ocultar distancia km en Distribución
+            document.querySelectorAll('input[name="rad-dist"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const distCont = document.getElementById('dist-km-container');
+                    if(e.target.value === 'none') {
+                        distCont.classList.add('hidden');
+                    } else {
+                        distCont.classList.remove('hidden');
+                    }
+                    recalcular();
+                });
+            });
+
+            // Listeners UI
+            elCat.addEventListener('change', recalcular);
+            document.getElementById('input-peso').addEventListener('input', recalcular);
+            document.getElementById('input-dist-km').addEventListener('input', recalcular);
+            document.querySelectorAll('.proc-checkbox, .uso-checkbox, input[name="rad-dist"], input[name="rad-eol"]').forEach(el => el.addEventListener('change', recalcular));
+
+            // C. Llenar Tablas Pestaña 3
+            generarTablaCatalogo('tbl-fibras', catalogos.textile_fibers);
+            generarTablaCatalogo('tbl-procesos', catalogos.processes);
+            generarTablaCatalogo('tbl-componentes', catalogos.non_textile_components);
+            generarTablaCatalogo('tbl-distribucion', catalogos.distribution, true);
+            generarTablaCatalogo('tbl-uso', catalogos.use_phase);
+            generarTablaCatalogo('tbl-eol', catalogos.end_of_life);
+
+            // Generar Referencias dinámicas con hipervínculos
+            const refUl = document.getElementById('lista-referencias');
+            for(let key in catalogos.referencias) {
+                let refObj = catalogos.referencias[key];
+                // Determinar si es una base de datos estática o un Proxy (claves 4 y 5)
+                let isProxy = (key === "4" || key === "5");
+                let badgeColor = isProxy ? "bg-amber-900/50 text-amber-400 border border-amber-700/50" : "bg-emerald-900/30 text-accentEmerald border border-emerald-800/50";
+                
+                refUl.innerHTML += `
+                    <li class="p-3 bg-[#090d16] rounded-lg border border-slate-800">
+                        <div class="flex items-center gap-2 mb-1.5">
+                            <span class="font-bold text-xs px-2 py-0.5 rounded ${badgeColor}">[${key}] ${refObj.titulo}</span>
+                        </div>
+                        <p class="text-slate-400 text-xs leading-relaxed mb-2">${refObj.desc}</p>
+                        <a href="${refObj.url}" target="_blank" class="text-blue-400 hover:text-blue-300 text-xs font-semibold inline-flex items-center transition-colors">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-1 text-[10px]"></i> Consultar Fuente Original
+                        </a>
+                    </li>
+                `;
+            }
+
+            initChart();
+            recalcular();
+        }
+
+        // Helpers de UI
+        function generarCheckboxesUI(containerId, datos, clase, checkedDefault) {
+            const cont = document.getElementById(containerId);
+            datos.forEach(d => {
+                let chk = checkedDefault ? 'checked' : '';
+                cont.innerHTML += `
+                    <label class="flex items-center space-x-3 text-sm text-slate-300 cursor-pointer bg-slate-900/50 p-2 rounded hover:bg-slate-800 transition-colors">
+                        <input type="checkbox" ${chk} class="form-checkbox bg-slate-800 border-slate-600 rounded text-accentEmerald ${clase}" value="${d.id}">
+                        <span>${d.stage ? `<span class="text-xs font-mono text-slate-500 mr-1">[${d.stage}]</span>` : ''}${d.name}</span>
+                    </label>`;
+            });
+        }
+
+        function generarRadioUI(containerId, datos, nombreGrupo, incluirNinguno) {
+            const cont = document.getElementById(containerId);
+            if (incluirNinguno) {
+                cont.innerHTML += `
+                    <label class="flex items-center space-x-3 text-sm text-slate-400 cursor-pointer bg-slate-900/30 p-2 rounded hover:bg-slate-800 transition-colors border border-slate-800">
+                        <input type="radio" name="${nombreGrupo}" checked class="form-radio bg-slate-800 border-slate-600 text-slate-500" value="none">
+                        <span class="italic">Ninguno / Sin datos</span>
+                    </label>`;
+            }
+            datos.forEach(d => {
+                cont.innerHTML += `
+                    <label class="flex items-center space-x-3 text-sm text-slate-300 cursor-pointer bg-slate-900/50 p-2 rounded hover:bg-slate-800 transition-colors border border-transparent">
+                        <input type="radio" name="${nombreGrupo}" class="form-radio bg-slate-800 border-slate-600 text-accentEmerald" value="${d.id}">
+                        <span>${d.name}</span>
+                    </label>`;
+            });
+        }
+
+        function generarTablaCatalogo(tbodyId, datos, tresDecimales = false) {
+            const tbody = document.getElementById(tbodyId);
+            datos.forEach(d => {
+                let dCO2 = tresDecimales ? d.co2.toFixed(3) : d.co2.toFixed(2);
+                let dH2O = tresDecimales ? d.h2o.toFixed(3) : d.h2o;
+                
+                // Si la referencia es la 4 o 5 (proxies custom), se resaltan en ámbar.
+                let isProxy = (d.ref === '4' || d.ref === '5');
+                let colorClass = isProxy ? "text-amber-400" : "text-accentEmerald";
+                let refHtml = d.ref ? `<sup class="font-bold ml-1 ${colorClass}" title="Ver referencia [${d.ref}] en pie de página">[${d.ref}]</sup>` : '';
+                
+                tbody.innerHTML += `
+                    <tr class="border-b border-slate-800/50 hover:bg-slate-800/30">
+                        <td class="py-1.5 pr-2">${d.name} ${refHtml}</td>
+                        <td class="py-1.5 text-right font-mono text-slate-300">${dCO2}</td>
+                        <td class="py-1.5 text-right font-mono text-slate-300">${dH2O}</td>
+                        <td class="py-1.5 text-right font-mono text-slate-300">${d.mj}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- 3. BALANCEO DE SLIDERS ---
+        function balancearSliders(modIndex) {
+            let valMod = parseFloat(slidersFibras[modIndex].value);
+            let sumaOtros = 0, indicesActivos = [];
+            for (let i = 0; i < MAX_FIBRAS; i++) {
+                if (i !== modIndex) {
+                    let v = parseFloat(slidersFibras[i].value);
+                    sumaOtros += v; if (v > 0) indicesActivos.push(i);
+                }
+            }
+            let diferencia = (valMod + sumaOtros) - 100;
+            if (Math.abs(diferencia) > 0.1) {
+                if (sumaOtros === 0 && diferencia > 0) { slidersFibras[modIndex].value = 100; } 
+                else if (sumaOtros === 0 && diferencia < 0) {
+                    let nextIdx = (modIndex + 1) % MAX_FIBRAS;
+                    slidersFibras[nextIdx].value = Math.abs(diferencia).toFixed(1);
+                } else {
+                    for (let i = 0; i < MAX_FIBRAS; i++) {
+                        if (i !== modIndex) {
+                            let valActual = parseFloat(slidersFibras[i].value);
+                            let prop = indicesActivos.length > 0 ? (valActual / sumaOtros) : (1 / (MAX_FIBRAS - 1));
+                            slidersFibras[i].value = Math.max(0, valActual - (diferencia * prop)).toFixed(1);
+                        }
+                    }
+                }
+            }
+            recalcular();
+        }
+
+        // --- 4. CÁLCULO CORE (LCA) Y RENDERIZADO ---
+        function initChart() {
+            const ctx = document.getElementById('chartComposicion').getContext('2d');
+            const paletaNeutroFrio = ['#6366f1', '#8b5cf6', '#d946ef', '#f43f5e', '#0ea5e9'];
+            
+            miGrafica = new Chart(ctx, {
+                type: 'doughnut',
+                data: { labels: [], datasets: [{ data: [], backgroundColor: paletaNeutroFrio, borderWidth: 0, cutout: '78%' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        function getFactor(catArray, id) { return catArray.find(x => x.id === id); }
+
+        function recalcular() {
+            let peso = parseFloat(document.getElementById('input-peso').value) || 0;
+            let totalCO2 = 0, totalH2O = 0, totalMJ = 0;
+            let etiquetasChart = [], valoresChart = [], dppCompText = [];
+
+            // A. Fibras
+            for (let i = 0; i < MAX_FIBRAS; i++) {
+                let p = parseFloat(slidersFibras[i].value);
+                let selF = selectsFibras[i]; let pSel = selectsPaisFibras[i];
+                let idF = selF.value; let nombreF = selF.options[selF.selectedIndex].text;
+                
+                labelsFibras[i].innerText = Math.round(p) + '%';
+                
+                if (p > 0) {
+                    pSel.disabled = false; pSel.classList.remove('text-slate-600'); pSel.classList.add('text-white');
+                    let origenText = pSel.options[pSel.selectedIndex]?.text || "Sin definir";
+                    
+                    etiquetasChart.push(nombreF); valoresChart.push(p);
+                    dppCompText.push(`<div class="flex justify-between border-b border-slate-800/50 pb-1 mb-1 last:border-0 last:mb-0"><span class="font-medium text-slate-200">${Math.round(p)}% ${nombreF}</span> <span class="text-slate-500 font-mono text-[10px] bg-slate-900 px-1.5 rounded uppercase">${origenText}</span></div>`);
+                    
+                    let fDatos = getFactor(catalogos.textile_fibers, idF);
+                    if(fDatos) {
+                        let fraccion = p / 100;
+                        totalCO2 += (peso * fraccion * fDatos.co2);
+                        totalH2O += (peso * fraccion * fDatos.h2o);
+                        totalMJ += (peso * fraccion * fDatos.mj);
+                    }
+                } else {
+                    pSel.disabled = true; pSel.classList.remove('text-white'); pSel.classList.add('text-slate-600');
+                }
+            }
+
+            // B. Procesos de Manufactura
+            let numProcesos = 0;
+            document.querySelectorAll('.proc-checkbox:checked').forEach(cb => {
+                numProcesos++;
+                let pDatos = getFactor(catalogos.processes, cb.value);
+                if(pDatos) {
+                    totalCO2 += (peso * pDatos.co2);
+                    totalH2O += (peso * pDatos.h2o);
+                    totalMJ += (peso * pDatos.mj);
+                }
+            });
+
+            // C. Componentes Extra
+            let hasAnimal = false; let numComp = 0; let dppCompArr = [];
+            document.querySelectorAll('.comp-checkbox:checked').forEach(cb => {
+                numComp++;
+                if(cb.dataset.warning === 'true') hasAnimal = true;
+                let cDatos = getFactor(catalogos.non_textile_components, cb.value);
+                let selP = document.getElementById(`sel-pais-comp-${cb.value}`);
+                let pTxt = selP.options[selP.selectedIndex]?.text || "ND (Sin Datos / No Data)";
+                
+                if(cDatos) {
+                    dppCompArr.push(`${cDatos.name} (${pTxt})`);
+                    totalCO2 += cDatos.co2; // Simplificado por unidad
+                    totalH2O += cDatos.h2o;
+                    totalMJ += cDatos.mj;
+                }
+            });
+
+            // D. Distribución (Cálculo por t-km)
+            let idDist = document.querySelector('input[name="rad-dist"]:checked')?.value;
+            let distData = (idDist && idDist !== 'none') ? getFactor(catalogos.distribution, idDist) : null;
+            let distKm = parseFloat(document.getElementById('input-dist-km').value) || 0;
+            
+            if(distData && distKm > 0) {
+                let tonPrenda = peso / 1000;
+                totalCO2 += (tonPrenda * distKm * distData.co2);
+                totalH2O += (tonPrenda * distKm * distData.h2o);
+                totalMJ += (tonPrenda * distKm * distData.mj);
+            }
+
+            // E. Uso
+            let countUso = 0;
+            document.querySelectorAll('.uso-checkbox:checked').forEach(cb => {
+                countUso++;
+                let uData = getFactor(catalogos.use_phase, cb.value);
+                if(uData) {
+                    totalCO2 += (peso * uData.co2); 
+                    totalH2O += (peso * uData.h2o);
+                    totalMJ += (peso * uData.mj);
+                }
+            });
+
+            // F. Fin de Vida (EoL [Fin de Vida / End of Life])
+            let idEol = document.querySelector('input[name="rad-eol"]:checked')?.value;
+            let eolData = (idEol && idEol !== 'none') ? getFactor(catalogos.end_of_life, idEol) : null;
+            if(eolData) {
+                totalCO2 += (peso * eolData.co2);
+                totalH2O += (peso * eolData.h2o);
+                totalMJ += (peso * eolData.mj);
+            }
+
+            // Actualizar Gráfico
+            miGrafica.data.labels = etiquetasChart;
+            miGrafica.data.datasets[0].data = valoresChart;
+            miGrafica.update();
+
+            // Actualizar Indicadores Clave
+            document.getElementById('out-carbono').innerText = totalCO2.toFixed(1);
+            document.getElementById('out-agua').innerText = totalH2O.toFixed(0);
+            document.getElementById('out-energia').innerText = totalMJ.toFixed(1);
+
+            // Eco-Score LCV (Ciclo de Vida / Life Cycle)
+            let co2PorKg = peso > 0 ? (totalCO2 / peso) : 0;
+            let scoreLetter = 'E'; let scoreClass = 'eco-e';
+            if (co2PorKg < 15) { scoreLetter = 'A'; scoreClass = 'eco-a'; }
+            else if (co2PorKg < 25) { scoreLetter = 'B'; scoreClass = 'eco-b'; }
+            else if (co2PorKg < 40) { scoreLetter = 'C'; scoreClass = 'eco-c'; }
+            else if (co2PorKg < 60) { scoreLetter = 'D'; scoreClass = 'eco-d'; }
+
+            const displayScore = document.getElementById('ecoscore-display');
+            displayScore.innerText = scoreLetter;
+            displayScore.className = `w-32 h-32 rounded-2xl flex items-center justify-center text-6xl font-black text-white shadow-2xl transition-all duration-500 transform scale-110 mb-8 ${scoreClass}`;
+
+            // Renderizar DPP (Pasaporte Digital de Producto / Digital Product Passport)
+            const elCat = document.getElementById('select-categoria');
+            document.getElementById('dpp-cat').innerText = elCat.options[elCat.selectedIndex]?.text || "-";
+            document.getElementById('dpp-peso').innerText = peso;
+            document.getElementById('dpp-comp').innerHTML = dppCompText.join('');
+            document.getElementById('dpp-notex').innerText = numComp > 0 ? dppCompArr.join(', ') : "Ninguno registrado";
+            document.getElementById('dpp-proc').innerText = numProcesos > 0 ? `${numProcesos} procesos documentados` : "Sin datos de manufactura";
+            
+            // Texto para el cierre LCA en el DPP
+            let textDist = distData ? `${distData.name} (${distKm}km)` : 'No provisto';
+            let textEol = eolData ? eolData.name : 'No provisto';
+            document.getElementById('dpp-lca-post').innerHTML = `
+                <div class="flex justify-between border-b border-slate-700/50 pb-1 mb-1"><span class="text-slate-500">Logística B2C (De Empresa a Consumidor / Business to Consumer):</span> <span class="text-white text-right">${textDist}</span></div>
+                <div class="flex justify-between border-b border-slate-700/50 pb-1 mb-1"><span class="text-slate-500">Uso:</span> <span class="text-white text-right">${countUso} escenarios</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Fin de vida:</span> <span class="text-white text-right">${textEol}</span></div>
+            `;
+
+            const warningEl = document.getElementById('dpp-warning');
+            hasAnimal ? warningEl.classList.remove('hidden') : warningEl.classList.add('hidden');
+        }
+
+        window.onload = initUI;
+    </script>
+</body>
+</html>

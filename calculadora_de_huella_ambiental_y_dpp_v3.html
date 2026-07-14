@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Huella Ambiental & DPP - Modelo 16061</title>
+    <!-- Tailwind CSS para diseño rápido, estético y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Urbanist (Títulos) e Inter (Lectura) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome para Iconografía -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Chart.js para visualización de datos en tiempo real -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #090d16;
+            color: #f3f4f6;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Urbanist', sans-serif;
+        }
+        /* Custom scrollbar para una estética premium */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+    </style>
+</head>
+<body class="min-height-screen flex flex-col justify-between">
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-emerald-500/10 rounded-xl border border-emerald-500/20 text-emerald-400">
+                    <i class="fa-solid fa-calculator text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">Ecodiseño & Sostenibilidad PyME</h1>
+                    <p class="text-xs text-emerald-400 font-medium tracking-wide">PROTOTIPO VIBE CODING · PASAPORTE DIGITAL (DPP)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full text-slate-400">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Modelo de Referencia: Jean 16061 (PEFCR v3.1)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
+        <!-- Banner Informativo -->
+        <div class="mb-8 p-6 bg-gradient-to-r from-emerald-950/30 via-slate-900 to-slate-950 border border-emerald-500/10 rounded-3xl flex flex-col md:flex-row gap-6 justify-between items-start md:items-center">
+            <div class="space-y-1">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-emerald-400"></i>
+                    Diagnóstico de Brechas de Datos en la Cadena Textil Mexicana
+                </h2>
+                <p class="text-sm text-slate-300 max-w-3xl">
+                    Este prototipo interactivo recalculado para 2026 demuestra cómo los materiales regulados bajo las normativas europeas (ESPR) exigen un flujo de datos que actualmente es inaccesible para la mayoría de las PyMEs del vestido en México. ¡Experimenta con los controles en tiempo real!
+                </p>
+            </div>
+            <a href="#gap-analysis" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 px-4 py-2.5 rounded-xl transition duration-300 flex items-center gap-2 whitespace-nowrap">
+                Ver Mapa de Brechas
+                <i class="fa-solid fa-arrow-down"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Columna Izquierda: Parámetros e Insumos (Calculadora) -->
+            <section class="lg:col-span-7 space-y-6">
+                
+                <!-- Card 1: Datos Generales del Lote -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 backdrop-blur space-y-6 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                        <i class="fa-solid fa-boxes-stacked text-xl text-emerald-400"></i>
+                        <h3 class="text-lg font-bold text-white">1. Configuración de Producción</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Lote de Producción -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300 flex justify-between">
+                                <span>Tamaño del Lote (Piezas)</span>
+                                <span class="text-emerald-400" id="val-lote">1,500</span>
+                            </label>
+                            <input type="range" id="input-lote" min="100" max="10000" step="100" value="1500" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <span class="text-[11px] text-slate-500 block">Unidad funcional base original: 1,500 jeans</span>
+                        </div>
+                        
+                        <!-- Peso de la Prenda -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300 flex justify-between">
+                                <span>Peso promedio por Jean</span>
+                                <span class="text-emerald-400"><span id="val-peso">0.65</span> kg</span>
+                            </label>
+                            <input type="range" id="input-peso" min="0.4" max="1.1" step="0.05" value="0.65" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <span class="text-[11px] text-slate-500 block">Talla 11 (Mediana ponderada de mezclilla)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Composición de la Mezclilla (Sliders Dinámicos) -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 backdrop-blur space-y-6 shadow-xl">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-scissors text-xl text-emerald-400"></i>
+                            <h3 class="text-lg font-bold text-white">2. Mezcla de Fibras (Debe sumar 100%)</h3>
+                        </div>
+                        <span id="sum-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">Suma: 100%</span>
+                    </div>
+
+                    <div class="space-y-5">
+                        <!-- Algodón -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-medium text-slate-300">Algodón (Fibra Virgen)</span>
+                                <span class="text-slate-400 font-semibold"><span id="val-algodon">68</span>%</span>
+                            </div>
+                            <input type="range" id="input-algodon" min="0" max="100" step="1" value="68" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>Factor Central: 1.90 kg CO2e / kg</span>
+                                <span>Fuente: Zhang et al. (2025)</span>
+                            </div>
+                        </div>
+
+                        <!-- Poliéster -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-medium text-slate-300">Poliéster (PET Virgen)</span>
+                                <span class="text-slate-400 font-semibold"><span id="val-poliester">30</span>%</span>
+                            </div>
+                            <input type="range" id="input-poliester" min="0" max="100" step="1" value="30" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <div class="flex justify-between text-[11px] text-slate-500">
+                                <span>Factor Central: 3.12 kg CO2e / kg</span>
+                                <span>Fuente: Carbonfact (2025)</span>
+                            </div>
+                        </div>
+
+                        <!-- Elastano -->
+                        <div class="space-y-2 p-3 bg-red-950/10 border border-red-900/20 rounded-xl">
+                            <div class="flex justify-between text-sm">
+                                <span class="font-medium text-red-300 flex items-center gap-1.5">
+                                    Elastano (Spandex) 
+                                    <i class="fa-solid fa-triangle-exclamation text-amber-500" title="Material con Brecha de Datos"></i>
+                                </span>
+                                <span class="text-red-400 font-semibold"><span id="val-elastano">2</span>%</span>
+                            </div>
+                            <input type="range" id="input-elastano" min="0" max="20" step="1" value="2" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-red-500">
+                            <div class="flex justify-between text-[11px] text-red-400/70 mt-1">
+                                <span>Factor Genérico Estimado: 3.50 kg CO2e / kg</span>
+                                <span class="font-bold">⚠️ BRECHA DE DATOS (No consolidado)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Energía, Procesos y Accesorios -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 backdrop-blur space-y-6 shadow-xl">
+                    <div class="flex items-center gap-3 border-b border-slate-800 pb-4">
+                        <i class="fa-solid fa-bolt text-xl text-emerald-400"></i>
+                        <h3 class="text-lg font-bold text-white">3. Consumos Eléctricos & Procesos de Acabado</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Electricidad Taller -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-slate-300 flex justify-between">
+                                <span>Consumo Eléctrico de Confección</span>
+                                <span class="text-emerald-400"><span id="val-kwh">1.2</span> kWh / pz</span>
+                            </label>
+                            <input type="range" id="input-kwh" min="0.5" max="4.0" step="0.1" value="1.2" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <span class="text-[11px] text-slate-500 block">MEM MX Factor Red: 0.438 kg CO2e/kWh</span>
+                        </div>
+
+                        <!-- Proceso de Tintura / Lavado Químico -->
+                        <div class="space-y-2 p-3 bg-amber-950/10 border border-amber-900/20 rounded-xl">
+                            <label class="block text-sm font-semibold text-amber-300 flex items-center gap-1.5 justify-between">
+                                <span>Teñido Índigo & Lavado Químico</span>
+                                <span class="text-amber-400 font-bold">BRECHA</span>
+                            </label>
+                            <select id="input-wash" class="w-full bg-slate-950 border border-amber-500/20 text-slate-300 rounded-xl p-2.5 text-xs focus:outline-none focus:border-amber-400">
+                                <option value="0.25">Estándar (Bajo Consumo Químico) - 0.25 kg CO2e/pz</option>
+                                <option value="0.58" selected>Acabado Medio Industrial - 0.58 kg CO2e/pz</option>
+                                <option value="0.95">Fórmula Pesada de Enzimas y Cloro - 0.95 kg CO2e/pz</option>
+                            </select>
+                            <span class="text-[11px] text-amber-400/80 block">Simulación sin bases públicas estandarizadas</span>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- Columna Derecha: Dashboard de Resultados & DPP -->
+            <section class="lg:col-span-5 space-y-6">
+                
+                <!-- Resultados Rápidos / KPI -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 p-5 rounded-3xl text-center shadow-lg">
+                        <span class="text-xs font-semibold text-slate-400 tracking-wide block mb-1">TOTAL LOTE (1,500 pz)</span>
+                        <div class="text-2xl font-black text-white"><span id="kpi-total">2,612.7</span> <span class="text-xs text-slate-400 font-normal">kg CO2e</span></div>
+                    </div>
+                    <div class="bg-gradient-to-br from-slate-900 to-emerald-950/20 border border-emerald-500/10 p-5 rounded-3xl text-center shadow-lg">
+                        <span class="text-xs font-semibold text-emerald-400 tracking-wide block mb-1">HUELLA POR PRENDA</span>
+                        <div class="text-2xl font-black text-emerald-400"><span id="kpi-unit">1.74</span> <span class="text-xs text-emerald-500/70 font-normal">kg CO2e</span></div>
+                    </div>
+                </div>
+
+                <!-- Simulación del Pasaporte Digital de Producto (DPP) -->
+                <div class="bg-slate-950 border-2 border-emerald-500/30 rounded-3xl overflow-hidden shadow-2xl relative">
+                    <!-- Sello de Certificación Digital -->
+                    <div class="absolute top-4 right-4 bg-emerald-500 text-slate-950 text-[10px] font-black uppercase px-2.5 py-1 rounded-full shadow-lg">
+                        EU DPP READY 2026
+                    </div>
+
+                    <div class="bg-gradient-to-r from-emerald-950 to-slate-900 p-6 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-address-card text-emerald-400 text-lg"></i>
+                            <h4 class="font-bold text-white tracking-wide uppercase text-sm">Pasaporte Digital de Producto</h4>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-1">UPI: MX-16061-JEAN-001 | Versión de Datos: EF 3.1</p>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        <!-- Estructura del DPP -->
+                        <div class="flex items-center justify-between gap-4">
+                            <!-- Calificación Circular -->
+                            <div class="flex items-center gap-4">
+                                <div id="dpp-grade-badge" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-extrabold shadow-xl">
+                                    B
+                                </div>
+                                <div>
+                                    <h5 class="text-sm font-bold text-white">Clase de Impacto CO2</h5>
+                                    <p class="text-xs text-slate-400 mt-0.5">Basado en PEFCR Apparel 2026</p>
+                                </div>
+                            </div>
+                            <!-- QR Code Virtual -->
+                            <div class="bg-white p-2 rounded-xl shadow-lg border border-slate-200">
+                                <svg class="w-14 h-14" viewBox="0 0 100 100">
+                                    <!-- QR virtual estático para diseño -->
+                                    <rect x="0" y="0" width="20" height="20" fill="black"/>
+                                    <rect x="80" y="0" width="20" height="20" fill="black"/>
+                                    <rect x="0" y="80" width="20" height="20" fill="black"/>
+                                    <rect x="25" y="25" width="15" height="15" fill="black"/>
+                                    <rect x="60" y="60" width="15" height="15" fill="black"/>
+                                    <rect x="40" y="45" width="20" height="10" fill="black"/>
+                                    <rect x="10" y="45" width="10" height="15" fill="black"/>
+                                    <rect x="75" y="30" width="15" height="20" fill="black"/>
+                                    <rect x="45" y="10" width="15" height="15" fill="black"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Métricas DPP -->
+                        <div class="grid grid-cols-2 gap-4 border-t border-b border-slate-800/80 py-4 text-xs">
+                            <div class="space-y-1">
+                                <span class="text-slate-400">Origen de Fibra Principal:</span>
+                                <p class="font-semibold text-white">México / Algodón Virgen</p>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-slate-400">Trazabilidad de Cadena:</span>
+                                <p class="font-semibold text-emerald-400"><i class="fa-solid fa-link"></i> Tier 1 &amp; Tier 2 Verificados</p>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-slate-400">Emisiones de Confección:</span>
+                                <p class="font-semibold text-white"><span id="dpp-emisions-conf">0.53</span> kg CO2e / pz</p>
+                            </div>
+                            <div class="space-y-1">
+                                <span class="text-slate-400">Composición Declarada:</span>
+                                <p class="font-semibold text-white text-[10px]"><span id="dpp-comp">68% Alg, 30% Pol, 2% Ela</span></p>
+                            </div>
+                        </div>
+
+                        <!-- Nota Reguladora Europea -->
+                        <p class="text-[10px] text-slate-500 italic leading-normal">
+                            Este pasaporte digital de producto cumple experimentalmente con la propuesta ESPR aprobada para el mercado de la Unión Europea. La precisión de estos datos se limita por la disponibilidad de bases de datos locales para el elastano y el proceso índigo en el ecosistema productivo de Jalisco, México.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Pastel Integrado -->
+                <div class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-6 shadow-xl">
+                    <h4 class="text-sm font-bold text-white mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-emerald-400"></i>
+                        Desglose de Emisiones (kg CO2e)
+                    </h4>
+                    <div class="h-44 flex items-center justify-center">
+                        <canvas id="chart-desglose"></canvas>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+        <!-- Sección Especial: Análisis y Brechas de Información -->
+        <div id="gap-analysis" class="mt-12 p-8 bg-slate-900/40 border border-slate-800 rounded-3xl shadow-xl space-y-6">
+            <div class="border-b border-slate-800 pb-4">
+                <h3 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-map text-amber-500"></i>
+                    Estructura del Mapa de Brechas - Hallazgos Académicos
+                </h3>
+                <p class="text-sm text-slate-400 mt-1">Conclusiones clave de la reevaluación retrospectiva 2013-2026 aplicadas a PyMEs mexicanas</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Brecha 1 -->
+                <div class="p-5 bg-slate-950/60 border border-slate-800 rounded-2xl space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold">1</div>
+                    <h4 class="font-bold text-white text-base">La Falta de Datos Secundarios Locales</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        El 40% de los insumos físicos para el jean Modelo 16061 (incluyendo los químicos específicos de lavado, hilos de poliéster de costura de alta resistencia y elastano) carece de representaciones genéricas en bases de datos abiertas como el JRC. Las PyMEs deben basarse en factores "proxy" extranjeros.
+                    </p>
+                </div>
+
+                <!-- Brecha 2 -->
+                <div class="p-5 bg-slate-950/60 border border-slate-800 rounded-2xl space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold">2</div>
+                    <h4 class="font-bold text-white text-base">Impacto de la Tintura Índigo</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        La huella real del teñido con índigo requiere balances de materia precisos de químicos de reducción e hidrosulfitos de sodio. Sin factores estandarizados de las textileras locales mexicanas, las PyMEs incurren en riesgos metodológicos de "Greenwashing" por subestimación involuntaria de impactos.
+                    </p>
+                </div>
+
+                <!-- Brecha 3 -->
+                <div class="p-5 bg-slate-950/60 border border-slate-800 rounded-2xl space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center font-bold">3</div>
+                    <h4 class="font-bold text-white text-base">Exclusión del Reciclaje Fibras Mixtas</h4>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                        Aunque el elastano (2%) dota a la prenda de confort y durabilidad, el reglamento ESPR clasifica a las mezclas de poliéster y elastano como "no aptas para el reciclaje textil de alta fidelidad (textile-to-textile)". Esto reduce la puntuación global de circularidad dentro del futuro Pasaporte Digital.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950/80 py-6 mt-12 text-center text-xs text-slate-500 space-y-1">
+        <p>© 2026 Taller de Vibe Coding &amp; Ecodiseño Textil. Todos los derechos reservados.</p>
+        <p>Universidad de Guadalajara - Centro Universitario de Guadalajara (CUGDL)</p>
+    </footer>
+
+    <!-- Lógica de Operación y Cálculos Integrados -->
+    <script>
+        // Configuración Inicial de la Calculadora y Gráfica
+        let chartInstance = null;
+
+        // Factores de Emisión fijos (EF 3.1)
+        const FACTOR_ALGODON = 1.90;   // Zhang et al. (2025)
+        const FACTOR_POLIESTER = 3.12;  // Carbonfact (2025)
+        const FACTOR_ELASTANO = 3.50;   // IDEMAT (Proxy con brecha de datos)
+        const FACTOR_EMEC_MX = 0.438;   // kg CO2e / kWh (México)
+        const FACTOR_NYLON_LABELS = 5.43; // IDEMAT 
+        const FACTOR_BRASS = 3.00;      // Metal Trims
+        const FACTOR_CARDBOARD = 0.90;   // Embalaje genérico
+
+        // Captura de Elementos de Interfaz
+        const elLote = document.getElementById('input-lote');
+        const elPeso = document.getElementById('input-peso');
+        const elAlgodon = document.getElementById('input-algodon');
+        const elPoliester = document.getElementById('input-poliester');
+        const elElastano = document.getElementById('input-elastano');
+        const elKwh = document.getElementById('input-kwh');
+        const elWash = document.getElementById('input-wash');
+
+        // Captura de Etiquetas de UI
+        const lblLote = document.getElementById('val-lote');
+        const lblPeso = document.getElementById('val-peso');
+        const lblAlgodon = document.getElementById('val-algodon');
+        const lblPoliester = document.getElementById('val-poliester');
+        const lblElastano = document.getElementById('val-elastano');
+        const lblKwh = document.getElementById('val-kwh');
+        const badgeSum = document.getElementById('sum-badge');
+
+        // Captura de KPIs y DPP
+        const kpiTotal = document.getElementById('kpi-total');
+        const kpiUnit = document.getElementById('kpi-unit');
+        const dppGrade = document.getElementById('dpp-grade-badge');
+        const dppEmissionsConf = document.getElementById('dpp-emisions-conf');
+        const dppCompLabel = document.getElementById('dpp-comp');
+
+        // Inicialización de la Gráfica de Desglose
+        function initChart() {
+            const ctx = document.getElementById('chart-desglose').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Algodón', 'Poliéster', 'Elastano', 'Energía Confección', 'Procesos de Acabado', 'Accesorios/Empaque'],
+                    datasets: [{
+                        data: [0, 0, 0, 0, 0, 0],
+                        backgroundColor: [
+                            '#10b981', // Emerald
+                            '#3b82f6', // Blue
+                            '#ef4444', // Red (Alerta Brecha)
+                            '#f59e0b', // Amber
+                            '#8b5cf6', // Purple
+                            '#64748b'  // Slate
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                color: '#94a3b8',
+                                font: { size: 10, family: 'Inter' },
+                                boxWidth: 12
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Función Principal del Recálculo
+        function recalcular() {
+            // 1. Obtener valores de la interfaz
+            const lote = parseFloat(elLote.value);
+            const peso = parseFloat(elPeso.value);
+            let pctAlgodon = parseFloat(elAlgodon.value);
+            let pctPoliester = parseFloat(elPoliester.value);
+            let pctElastano = parseFloat(elElastano.value);
+            const kwh = parseFloat(elKwh.value);
+            const factorProceso = parseFloat(elWash.value);
+
+            // Ajuste dinámico inteligente para que sume 100%
+            const suma = pctAlgodon + pctPoliester + pctElastano;
+            if (suma !== 100) {
+                // Si movemos un slider, redistribuimos el remanente de manera proporcional
+                badgeSum.classList.remove('bg-emerald-500/15', 'text-emerald-400', 'border-emerald-500/20');
+                badgeSum.classList.add('bg-amber-500/15', 'text-amber-400', 'border-amber-500/20');
+                badgeSum.textContent = `Ajustado: ${suma}%`;
+            } else {
+                badgeSum.classList.remove('bg-amber-500/15', 'text-amber-400', 'border-amber-500/20');
+                badgeSum.classList.add('bg-emerald-500/15', 'text-emerald-400', 'border-emerald-500/20');
+                badgeSum.textContent = `Suma: 100%`;
+            }
+
+            // Actualizar textos en sliders
+            lblLote.textContent = lote.toLocaleString();
+            lblPeso.textContent = peso.toFixed(2);
+            lblAlgodon.textContent = pctAlgodon;
+            lblPoliester.textContent = pctPoliester;
+            lblElastano.textContent = pctElastano;
+            lblKwh.textContent = kwh.toFixed(1);
+
+            // 2. Cálculos de masa por prenda
+            const pesoFibras = peso * 0.95; // Se estima que el 95% del peso es mezclilla
+            const masaAlgodon = (pctAlgodon / 100) * pesoFibras;
+            const masaPoliester = (pctPoliester / 100) * pesoFibras;
+            const masaElastano = (pctElastano / 100) * pesoFibras;
+
+            // Accesorios fijos por pieza
+            const masaNylon = 0.005; // 5 gramos
+            const masaBrass = 0.015; // 15 gramos por cierres/remaches
+            const masaCardboard = 0.035; // 35 gramos de empaque proporcional
+
+            // 3. Emisiones por unidad (Prenda)
+            const co2Algodon = masaAlgodon * FACTOR_ALGODON;
+            const co2Poliester = masaPoliester * FACTOR_POLIESTER;
+            const co2Elastano = masaElastano * FACTOR_ELASTANO;
+            const co2Energia = kwh * FACTOR_EMEC_MX;
+            const co2Procesos = factorProceso;
+            const co2Accesorios = (masaNylon * FACTOR_NYLON_LABELS) + (masaBrass * FACTOR_BRASS) + (masaCardboard * FACTOR_CARDBOARD);
+
+            const co2TotalPrenda = co2Algodon + co2Poliester + co2Elastano + co2Energia + co2Procesos + co2Accesorios;
+            const co2TotalLote = co2TotalPrenda * lote;
+
+            // 4. Actualizar KPIs principales
+            kpiTotal.textContent = co2TotalLote.toLocaleString('es-MX', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            kpiUnit.textContent = co2TotalPrenda.toFixed(2);
+
+            // 5. Actualizar Pasaporte Digital de Producto (DPP)
+            dppEmissionsConf.textContent = co2Energia.toFixed(2);
+            dppCompLabel.textContent = `${pctAlgodon}% Alg, ${pctPoliester}% Pol, ${pctElastano}% Ela`;
+
+            // Determinación de la escala de la clase de sostenibilidad
+            let grado = 'C';
+            if (co2TotalPrenda <= 1.4) {
+                grado = 'A';
+                dppGrade.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-extrabold shadow-xl bg-emerald-500 text-slate-950";
+            } else if (co2TotalPrenda > 1.4 && co2TotalPrenda <= 1.8) {
+                grado = 'B';
+                dppGrade.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-extrabold shadow-xl bg-teal-400 text-slate-950";
+            } else if (co2TotalPrenda > 1.8 && co2TotalPrenda <= 2.3) {
+                grado = 'C';
+                dppGrade.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-extrabold shadow-xl bg-amber-400 text-slate-950";
+            } else {
+                grado = 'D';
+                dppGrade.className = "w-16 h-16 rounded-2xl flex items-center justify-center text-3xl font-extrabold shadow-xl bg-red-500 text-white";
+            }
+            dppGrade.textContent = grado;
+
+            // 6. Actualizar Gráfica
+            if (chartInstance) {
+                chartInstance.data.datasets[0].data = [
+                    (co2Algodon * lote).toFixed(1),
+                    (co2Poliester * lote).toFixed(1),
+                    (co2Elastano * lote).toFixed(1),
+                    (co2Energia * lote).toFixed(1),
+                    (co2Procesos * lote).toFixed(1),
+                    (co2Accesorios * lote).toFixed(1)
+                ];
+                chartInstance.update();
+            }
+        }
+
+        // Listeners para Interactividad Inmediata
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            
+            // Vincular inputs a la función de cálculo
+            [elLote, elPeso, elAlgodon, elPoliester, elElastano, elKwh, elWash].forEach(element => {
+                element.addEventListener('input', recalcular);
+            });
+
+            // Ajuste inteligente cuando el usuario altera la mezcla textil
+            elAlgodon.addEventListener('input', () => {
+                // Al mover algodón, el resto se quita proporcionalmente del poliéster
+                let rest = 100 - parseFloat(elAlgodon.value) - parseFloat(elElastano.value);
+                if (rest >= 0) {
+                    elPoliester.value = rest;
+                } else {
+                    elPoliester.value = 0;
+                    elElastano.value = 100 - parseFloat(elAlgodon.value);
+                }
+                recalcular();
+            });
+
+            elPoliester.addEventListener('input', () => {
+                let rest = 100 - parseFloat(elPoliester.value) - parseFloat(elElastano.value);
+                if (rest >= 0) {
+                    elAlgodon.value = rest;
+                } else {
+                    elAlgodon.value = 0;
+                    elElastano.value = 100 - parseFloat(elPoliester.value);
+                }
+                recalcular();
+            });
+
+            elElastano.addEventListener('input', () => {
+                let rest = 100 - parseFloat(elElastano.value) - parseFloat(elAlgodon.value);
+                if (rest >= 0) {
+                    elPoliester.value = rest;
+                } else {
+                    elPoliester.value = 0;
+                    elAlgodon.value = 100 - parseFloat(elElastano.value);
+                }
+                recalcular();
+            });
+
+            // Primer disparo de cálculo
+            recalcular();
+        });
+    </script>
+</body>
+</html>
